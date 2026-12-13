@@ -13,6 +13,7 @@ All menu items, table orders, and reservations are synthetic sample records gene
 
 ## Endpoints
 - `GET /health` – Service health check
+- `POST /auth/login` – Authenticate sample user and issue bearer token
 - `GET /menu` – List seeded menu items
 - `GET /orders` – List existing sample orders
 - `POST /orders` – Create a new sample order (`table_code`, `guest_label`, `item_id`, `quantity`)
@@ -25,8 +26,12 @@ All menu items, table orders, and reservations are synthetic sample records gene
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r app/requirements.txt
-python3 app/seed.py
-python3 app/app.py
+python app/seed.py
+python app/app.py
 ```
 
 The API listens on `http://127.0.0.1:5000`.
+
+## Task 2 Findings
+- Findings Report: [findings-task-2.md](findings-task-2.md)
+- **Testing Scope:** All authentication, token, IDOR, injection, and rate-limit tests were run strictly on my own isolated local lab machine using synthetic sample data only.

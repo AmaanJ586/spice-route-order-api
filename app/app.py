@@ -1,22 +1,81 @@
+from datetime import datetime, timezone
 import os
 import sqlite3
-from flask import Flask, jsonify, request
+from flask import Flask,g, jsonify, request
 
 app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "spice_route.db")
+LOG_PATH = os.path.join(BASE_DIR, "api_requests.log")
 
+# Deliberately weak/predictable token map for Task 2 security testing
+TOKENS = {
+    "token-staff1": {"username": "staff1", "role": "staff"},
+    "token-guest_a": {"username": "guest_a", "role": "guest"},
+    "token-guest_b": {"username": "guest_b", "role": "guest"},
+}
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
+def current_user():
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header.startswith("Bearer "):
+        token = auth_header.split(" ", 1)[1].strip()
+        return TOKENS.get(token)
+    return None
+
+
+@app.before_request
+def attach_user():
+    g.user = current_user()
+
+
+@app.after_request
+def log_request(response):
+    ts = datetime.now(timezone.utc).isoformat()
+    actor = g.user["username"] if getattr(g, "user", None) else "anonymous"
+    auth_present = "yes" if request.headers.get("Authorization") else "no"
+    line = (
+        f"{ts} ip={request.remote_addr} method={request.method} "
+        f"path={request.full_path.rstrip('?')} status={response.status_code} "
+        f"actor={actor} auth_header={auth_present}\n"
+    )
+    with open(LOG_PATH, "a", encoding="utf-8") as f:
+        f.write(line)
+    return response
 
 @app.route("/health", methods=["GET"])
 def health():
     return jsonify({"status": "ok", "service": "spice-route-order-api"}), 200
+
+@app.route("/auth/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True) or {}
+    username = data.get("username", "")
+    password = data.get("password", "")
+
+    conn = get_db()
+    user = conn.execute(
+        "SELECT id, username, role FROM users WHERE username = ? AND password = ?",
+        (username, password),
+    ).fetchone()
+    conn.close()
+
+    if not user:
+        return jsonify({"error": "invalid credentials"}), 401
+
+    token = f"token-{user['username']}"
+    return jsonify(
+        {
+            "token": token,
+            "token_type": "Bearer",
+            "user": {"username": user["username"], "role": user["role"]},
+        }
+    ), 200
 
 
 @app.route("/menu", methods=["GET"])
@@ -47,6 +106,7 @@ def orders_collection():
     guest_label = data.get("guest_label", "Sample Walk-In")
     item_id = data.get("item_id")
     quantity = data.get("quantity", 1)
+    created_by = g.user["username"] if g.user else "anonymous"
 
     if not item_id:
         conn.close()

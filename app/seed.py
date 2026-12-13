@@ -9,9 +9,25 @@ def seed():
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
 
+    cur.execute("DROP TABLE IF EXISTS orders")
+    cur.execute("DROP TABLE IF EXISTS reservations")
+    cur.execute("DROP TABLE IF EXISTS menu_items")
+    cur.execute("DROP TABLE IF EXISTS users")
+
     cur.execute(
         """
-        CREATE TABLE IF NOT EXISTS menu_items (
+        CREATE TABLE users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            role TEXT NOT NULL
+        )
+        """
+    )
+
+    cur.execute(
+        """
+        CREATE TABLE menu_items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             category TEXT NOT NULL,
@@ -23,10 +39,11 @@ def seed():
 
     cur.execute(
         """
-        CREATE TABLE IF NOT EXISTS orders (
+        CREATE TABLE orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             table_code TEXT NOT NULL,
             guest_label TEXT NOT NULL,
+            created_by TEXT NOT NULL,
             item_id INTEGER NOT NULL,
             quantity INTEGER NOT NULL,
             status TEXT NOT NULL DEFAULT 'open',
@@ -37,7 +54,7 @@ def seed():
 
     cur.execute(
         """
-        CREATE TABLE IF NOT EXISTS reservations (
+        CREATE TABLE reservations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             table_code TEXT NOT NULL,
             guest_label TEXT NOT NULL,
@@ -48,9 +65,15 @@ def seed():
         """
     )
 
-    cur.execute("DELETE FROM orders")
-    cur.execute("DELETE FROM reservations")
-    cur.execute("DELETE FROM menu_items")
+    sample_users = [
+        ("staff1", "spice123", "staff"),
+        ("guest_a", "guest123", "guest"),
+        ("guest_b", "guest123", "guest"),
+    ]
+    cur.executemany(
+        "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
+        sample_users,
+    )
 
     sample_menu = [
         ("Cardamom Chai", "Beverages", 3.50, 1),
@@ -68,13 +91,13 @@ def seed():
     )
 
     sample_orders = [
-        ("T-01", "Sample Guest A", 5, 1, "open"),
-        ("T-01", "Sample Guest A", 7, 2, "open"),
-        ("T-02", "Sample Guest B", 4, 1, "preparing"),
-        ("T-03", "Sample Guest C", 3, 1, "served"),
+        ("T-01", "Sample Guest A", "guest_a", 5, 1, "open"),
+        ("T-01", "Sample Guest A", "guest_a", 7, 2, "open"),
+        ("T-02", "Sample Guest B", "guest_b", 4, 1, "preparing"),
+        ("T-03", "Sample Guest C", "guest_b", 3, 1, "served"),
     ]
     cur.executemany(
-        "INSERT INTO orders (table_code, guest_label, item_id, quantity, status) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO orders (table_code, guest_label, created_by, item_id, quantity, status) VALUES (?, ?, ?, ?, ?, ?)",
         sample_orders,
     )
 
