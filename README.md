@@ -35,3 +35,11 @@ The API listens on `http://127.0.0.1:5000`.
 ## Task 2 Findings
 - Findings Report: [findings-task-2.md](findings-task-2.md)
 - **Testing Scope:** All authentication, token, IDOR, injection, and rate-limit tests were run strictly on my own isolated local lab machine using synthetic sample data only.
+
+## Task 3 Fixes & Verification Check Script
+- Before/After Report: [findings-task-3.md](findings-task-3.md)
+- **How to Run the Check Script:** With the local Flask API running (`python3 app/app.py`) on `http://127.0.0.1:5000`, open a second terminal in the project root and run:
+  ```bash
+  python3 scripts/verify_task3.py
+  ```
+- **Scope Note:** All remediation fixes and verification checks run strictly on the local isolated lab machine using synthetic sample data only.
