@@ -1,57 +1,57 @@
-# Spice Route Restaurant Order API – Task 1 Baseline
+# Spice Route Restaurant Order API – Security Review & Detection Handover
 
-**Intern:** Amaan Jahangir  
-**Organisation:** Ezitech Software House  
-**Technology:** Cyber Security (Advanced)  
+**Intern:** Amaan Jahangir 
+**Organisation:** Ezitech Software House 
+**Technology:** Cyber Security (Advanced)
 **Project:** API Security Review and Detection Pipeline for Spice Route Restaurant's Order API
 
-## Scope Note
-This API is a local lab baseline built for security review, testing, and detection rule development. I will only run and test this API on my own isolated local lab machine using generated sample data—never against live systems, real restaurants, or real people.
+> **Handover Quick Links:**
+> - **Continuous Monitoring Playbook:** [monitoring-playbook.md](monitoring-playbook.md)
+> - **2–3 Minute Demo Recording:** [spice-route-order-api-demo.mp4](spice-route-order-api-demo.mp4)
 
-## Sample Data Notice
-All menu items, table orders, and reservations are synthetic sample records generated locally by `app/seed.py`. No real customer names, contact details, payment records, or live restaurant data are used.
+## Scope & Sample Data Notice
+This repository is a local lab security review and monitoring handover for Spice Route Restaurant's sample order API. All tests, log samples, detection rules, and CI checks run strictly on synthetic sample data in an isolated local lab or CI environment—never against live systems, real restaurants, or real people.
 
-## Endpoints
-- `GET /health` – Service health check
-- `POST /auth/login` – Authenticate sample user and issue bearer token
-- `GET /menu` – List seeded menu items
-- `GET /orders` – List existing sample orders
-- `POST /orders` – Create a new sample order (`table_code`, `guest_label`, `item_id`, `quantity`)
-- `GET /orders/<int:order_id>` – Fetch a specific order by ID
-- `GET /reservations` – List existing sample reservations
-- `POST /reservations` – Create a new sample reservation (`table_code`, `guest_label`, `party_size`, `slot_time`)
+## Repository Artifacts
+- [app/app.py](app/app.py) — Hardened Flask API (token auth, order ownership checks, parameterized SQLite queries, input validation, rate limiting, and request logging)
+- [app/seed.py](app/seed.py) — Synthetic database seed script
+- [scripts/verify_task3.py](scripts/verify_task3.py) — Verification check script testing auth, IDOR, injection payloads, and rate limits
+- [scripts/detect_attacks.py](scripts/detect_attacks.py) — Log-based detection rules script
+- [logs/sample_normal.log](logs/sample_normal.log) & [logs/sample_attack.log](logs/sample_attack.log) — Sample normal and attack request logs
+- [.github/workflows/security-checks.yml](.github/workflows/security-checks.yml) — GitHub Actions workflow running security checks and detection rules
+- [findings-task-2.md](findings-task-2.md) & [findings-task-3.md](findings-task-3.md) — Findings and before/after remediation reports
+- [false-positive-note.md](false-positive-note.md) — Detection rule tuning and false-positive notes
+- [monitoring-playbook.md](monitoring-playbook.md) — Continuous monitoring and response playbook
 
-## How to Start Locally (Inside Isolated Lab)
+## 1. Setup (Isolated Local Lab)
 ```bash
+git clone [https://github.com/AmaanJ586/spice-route-order-api.git](https://github.com/AmaanJ586/spice-route-order-api.git)
+cd spice-route-order-api
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r app/requirements.txt
-python app/seed.py
-python app/app.py
+python3 app/seed.py
 ```
 
-The API listens on `http://127.0.0.1:5000`.
+## 2. Run the API
+```bash
+python3 app/app.py
+```
+The API listens on `http://127.0.0.1:5000` (`debug=False`).
 
-## Task 2 Findings
-- Findings Report: [findings-task-2.md](findings-task-2.md)
-- **Testing Scope:** All authentication, token, IDOR, injection, and rate-limit tests were run strictly on my own isolated local lab machine using synthetic sample data only.
+## 3. Run Security & Detection Tests
+With the API running in one terminal, run the Task 3 verification script in a second terminal:
+```bash
+python3 scripts/verify_task3.py
+```
 
-## Task 3 Fixes & Verification Check Script
-- Before/After Report: [findings-task-3.md](findings-task-3.md)
-- **How to Run the Check Script:** With the local Flask API running (`python3 app/app.py`) on `http://127.0.0.1:5000`, open a second terminal in the project root and run:
-  ```bash
-  python3 scripts/verify_task3.py
-  ```
-- **Scope Note:** All remediation fixes and verification checks run strictly on the local isolated lab machine using synthetic sample data only.
+Run the detection rules against both sample logs:
+```bash
+python3 scripts/detect_attacks.py logs/sample_normal.log
+python3 scripts/detect_attacks.py logs/sample_attack.log
+```
 
-## Task 4: Detection Rules & CI
-- **Detection Script:** [scripts/detect_attacks.py](scripts/detect_attacks.py) — parses API request logs to detect brute-force login bursts, unauthorized/IDOR order access patterns, and `POST /orders` input anomalies
-- **Log Samples:** [logs/sample_normal.log](logs/sample_normal.log) and [logs/sample_attack.log](logs/sample_attack.log) (synthetic sample data only)
-- **GitHub Actions Workflow:** [.github/workflows/security-checks.yml](.github/workflows/security-checks.yml) — runs `scripts/verify_task3.py` and `scripts/detect_attacks.py` on pushes and pull requests to `main`
-- **Tuning & False Positives:** [false-positive-note.md](false-positive-note.md) — documents rate/count thresholds tuned so normal sample traffic stays quiet while attack samples trigger alerts
-- **How to Run Locally:**
-  ```bash
-  python3 scripts/detect_attacks.py logs/sample_normal.log
-  python3 scripts/detect_attacks.py logs/sample_attack.log
-  ```
-- **Scope Note:** All detection rules, log samples, and CI checks run strictly on synthetic sample data in an isolated local lab / CI test environment with no live systems or real user data.
+## 4. Monitoring & CI
+- **Live Request Log:** Runtime requests are appended to `app/api_requests.log` (ignored by Git via `.gitignore`).
+- **Playbook:** Follow [monitoring-playbook.md](monitoring-playbook.md) for rule definitions, alert meanings, first-response actions, and threshold tuning.
+- **GitHub Actions:** `.github/workflows/security-checks.yml` runs `scripts/verify_task3.py` and `scripts/detect_attacks.py` on pushes and pull requests to `main`, expecting normal traffic to pass and attack samples to trigger alerts.
