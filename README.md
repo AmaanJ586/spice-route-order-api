@@ -43,3 +43,15 @@ The API listens on `http://127.0.0.1:5000`.
   python3 scripts/verify_task3.py
   ```
 - **Scope Note:** All remediation fixes and verification checks run strictly on the local isolated lab machine using synthetic sample data only.
+
+## Task 4: Detection Rules & CI
+- **Detection Script:** [scripts/detect_attacks.py](scripts/detect_attacks.py) — parses API request logs to detect brute-force login bursts, unauthorized/IDOR order access patterns, and `POST /orders` input anomalies
+- **Log Samples:** [logs/sample_normal.log](logs/sample_normal.log) and [logs/sample_attack.log](logs/sample_attack.log) (synthetic sample data only)
+- **GitHub Actions Workflow:** [.github/workflows/security-checks.yml](.github/workflows/security-checks.yml) — runs `scripts/verify_task3.py` and `scripts/detect_attacks.py` on pushes and pull requests to `main`
+- **Tuning & False Positives:** [false-positive-note.md](false-positive-note.md) — documents rate/count thresholds tuned so normal sample traffic stays quiet while attack samples trigger alerts
+- **How to Run Locally:**
+  ```bash
+  python3 scripts/detect_attacks.py logs/sample_normal.log
+  python3 scripts/detect_attacks.py logs/sample_attack.log
+  ```
+- **Scope Note:** All detection rules, log samples, and CI checks run strictly on synthetic sample data in an isolated local lab / CI test environment with no live systems or real user data.

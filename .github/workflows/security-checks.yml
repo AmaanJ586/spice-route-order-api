@@ -1,0 +1,46 @@
+name: API Security Checks & Detection Rules
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  security-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r app/requirements.txt
+
+      - name: Seed database and run security verification script
+        run: |
+          python app/seed.py
+          python app/app.py > /tmp/flask_api.log 2>&1 &
+          SERVER_PID=$!
+          sleep 2
+          python scripts/verify_task3.py
+          kill $SERVER_PID || true
+
+      - name: Run detection rules on normal sample log (must pass)
+        run: |
+          python scripts/detect_attacks.py logs/sample_normal.log
+
+      - name: Run detection rules on attack sample log (expected to alert and fail)
+        run: |
+          if python scripts/detect_attacks.py logs/sample_attack.log; then
+            echo "Expected attack sample log to trigger detection alerts"
+            exit 1
+          else
+            echo "Attack sample log triggered detection rules as expected"
+          fi

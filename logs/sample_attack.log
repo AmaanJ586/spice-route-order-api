@@ -1,0 +1,9 @@
+2026-12-13T14:58:44.303496+00:00 ip=127.0.0.1 method=GET path=/orders status=200 actor=anonymous auth_header=no
+2026-12-13T14:59:19.631678+00:00 ip=127.0.0.1 method=GET path=/orders/3 status=200 actor=guest_a auth_header=yes
+2026-12-13T14:59:45.524060+00:00 ip=127.0.0.1 method=POST path=/orders status=400 actor=guest_a auth_header=yes
+2026-12-13T15:00:16.903179+00:00 ip=127.0.0.1 method=POST path=/auth/login status=401 actor=anonymous auth_header=no
+2026-12-13T15:00:16.916780+00:00 ip=127.0.0.1 method=POST path=/auth/login status=401 actor=anonymous auth_header=no
+2026-12-13T15:00:16.929799+00:00 ip=127.0.0.1 method=POST path=/auth/login status=401 actor=anonymous auth_header=no
+2026-12-13T15:00:16.942970+00:00 ip=127.0.0.1 method=POST path=/auth/login status=401 actor=anonymous auth_header=no
+2026-12-13T15:00:16.955563+00:00 ip=127.0.0.1 method=POST path=/auth/login status=401 actor=anonymous auth_header=no
+2026-12-13T15:00:16.968893+00:00 ip=127.0.0.1 method=POST path=/auth/login status=401 actor=anonymous auth_header=no

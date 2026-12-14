@@ -1,0 +1,8 @@
+2026-12-14T10:00:01.000000+00:00 ip=127.0.0.1 method=GET path=/health status=200 actor=anonymous auth_header=no
+2026-12-14T10:00:02.100000+00:00 ip=127.0.0.1 method=POST path=/auth/login status=200 actor=guest_a auth_header=no
+2026-12-14T10:00:03.200000+00:00 ip=127.0.0.1 method=GET path=/menu status=200 actor=guest_a auth_header=yes
+2026-12-14T10:00:04.300000+00:00 ip=127.0.0.1 method=POST path=/orders status=201 actor=guest_a auth_header=yes
+2026-12-14T10:00:05.400000+00:00 ip=127.0.0.1 method=GET path=/orders/1 status=200 actor=guest_a auth_header=yes
+2026-12-14T10:00:06.500000+00:00 ip=127.0.0.1 method=POST path=/auth/login status=401 actor=anonymous auth_header=no
+2026-12-14T10:00:15.600000+00:00 ip=127.0.0.1 method=POST path=/auth/login status=200 actor=guest_a auth_header=no
+2026-12-14T10:00:16.700000+00:00 ip=127.0.0.1 method=GET path=/reservations status=200 actor=guest_a auth_header=yes
